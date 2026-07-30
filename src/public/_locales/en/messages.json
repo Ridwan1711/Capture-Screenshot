@@ -1,0 +1,20 @@
+{
+  "extName": {
+    "message": "Capture — Screenshot & Screen Recorder"
+  },
+  "extDescription": {
+    "message": "Free screenshot and screen recording. Everything stays on your device — no account, no cloud, no tracking."
+  },
+  "cmdCaptureVisible": {
+    "message": "Capture visible area"
+  },
+  "cmdCaptureFullPage": {
+    "message": "Capture full page"
+  },
+  "cmdCaptureRegion": {
+    "message": "Capture a selected area"
+  },
+  "cmdToggleRecording": {
+    "message": "Start or stop recording"
+  }
+}

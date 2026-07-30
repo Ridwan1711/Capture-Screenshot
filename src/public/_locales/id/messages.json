@@ -1,0 +1,20 @@
+{
+  "extName": {
+    "message": "Capture — Screenshot & Perekam Layar"
+  },
+  "extDescription": {
+    "message": "Screenshot dan rekam layar gratis. Semua tersimpan di perangkat kamu — tanpa akun, tanpa cloud, tanpa pelacakan."
+  },
+  "cmdCaptureVisible": {
+    "message": "Tangkap area yang terlihat"
+  },
+  "cmdCaptureFullPage": {
+    "message": "Tangkap seluruh halaman"
+  },
+  "cmdCaptureRegion": {
+    "message": "Tangkap area pilihan"
+  },
+  "cmdToggleRecording": {
+    "message": "Mulai atau hentikan rekaman"
+  }
+}

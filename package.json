@@ -1,0 +1,36 @@
+{
+  "name": "ext-capture",
+  "displayName": "Capture — Screenshot & Screen Recorder",
+  "version": "0.1.0",
+  "description": "Free, local-only screenshot and screen recording extension. No account, no cloud, no tracking.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/generate-locales.mjs && wxt",
+    "dev:firefox": "node scripts/generate-locales.mjs && wxt -b firefox",
+    "build": "node scripts/generate-locales.mjs && wxt build",
+    "build:firefox": "node scripts/generate-locales.mjs && wxt build -b firefox",
+    "zip": "node scripts/generate-locales.mjs && wxt zip",
+    "zip:firefox": "node scripts/generate-locales.mjs && wxt zip -b firefox",
+    "gen:locales": "node scripts/generate-locales.mjs",
+    "gen:icons": "node scripts/generate-icons.mjs",
+    "compile": "tsc --noEmit",
+    "postinstall": "wxt prepare"
+  },
+  "dependencies": {
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/chrome": "^0.2.2",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "@wxt-dev/module-react": "^1.2.2",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^5.9.3",
+    "wxt": "^0.21.2"
+  },
+  "packageManager": "pnpm@9.15.0"
+}

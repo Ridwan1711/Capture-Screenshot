@@ -13,6 +13,19 @@ docs/
     └── 0001-...              <- ADR individual, satu file per keputusan
 ```
 
+## Daftar ADR
+
+| # | Keputusan | Status |
+|---|---|---|
+| [0001](adr/0001-adopt-sot-and-adr-workflow.md) | Pakai alur kerja SOT + ADR | Accepted |
+| [0002](adr/0002-tech-stack.md) | TypeScript + React + WXT + Tailwind/shadcn | Accepted |
+| [0003](adr/0003-manifest-v3-implications.md) | Manifest V3 & implikasi arsitekturnya | Accepted |
+| [0004](adr/0004-local-only-storage.md) | Penyimpanan lokal, tanpa backend/akun | Accepted |
+| [0005](adr/0005-browser-support-roadmap.md) | Roadmap browser: Chrome → Edge → Firefox | Accepted (bagian distribusi digantikan 0006) |
+| [0006](adr/0006-distribution-method.md) | Distribusi lewat GitHub Releases, bukan store | Accepted |
+| [0007](adr/0007-runtime-i18n.md) | i18n runtime untuk string UI, `chrome.i18n` untuk manifest | Accepted |
+| [0008](adr/0008-video-trimming.md) | Trim video lewat re-encode real-time | Accepted |
+
 ## Alur kerja
 
 1. **[`SOT.md`](SOT.md)** — Dokumen hidup (living document). Saat ini berstatus `DRAFT` karena masih berupa daftar pertanyaan yang perlu dijawab product owner. Begitu bagian wajib (🔴) terisi, status naik jadi `ACTIVE (SOURCE OF TRUTH)` dan dokumen ini jadi rujukan utama untuk scope produk & arah teknis.
