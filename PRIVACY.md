@@ -46,7 +46,6 @@ Karena semua berkas tersimpan di perangkat kamu, tanggung jawab menjaganya juga 
 | `activeTab` | Membaca halaman yang sedang dibuka, **hanya pada saat kamu menekan tombol tangkap**. Bukan akses tetap. |
 | `scripting` | Menyuntikkan overlay pemilih area ke halaman, sesaat, saat menangkap |
 | `tabCapture` | Merekam tab yang sedang aktif |
-| `desktopCapture` | Merekam layar atau jendela aplikasi setelah kamu memilihnya di dialog bawaan browser |
 | `offscreen` | Menjalankan perekam di halaman tersembunyi — service worker Manifest V3 tidak bisa merekam sendiri ([ADR-0003](docs/adr/0003-manifest-v3-implications.md)) |
 | `downloads` | Menulis berkas jadi ke folder unduhan kamu |
 | `storage` | Mengingat pengaturan, dan menjaga rekaman tetap utuh kalau browser me-restart extension |

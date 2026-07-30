@@ -155,7 +155,7 @@
   "privacySensitiveBody": "Rekaman layar menangkap apa pun yang tampil — kata sandi yang sedang diketik, pesan pribadi, dokumen yang terbuka. Periksa dulu apa yang terlihat sebelum mulai, dan pakai alat blur di screenshot sebelum membagikannya.",
   "privacyPermissionsTitle": "Kenapa tiap izin dibutuhkan",
   "privacyPermissionActiveTab": "activeTab dan scripting — untuk membaca halaman yang sedang kamu buka, hanya pada saat kamu menekan tombol tangkap. Extension ini tidak meminta akses tetap ke situs mana pun.",
-  "privacyPermissionCapture": "tabCapture dan desktopCapture — untuk merekam tab, jendela, atau layar setelah kamu memilihnya.",
+  "privacyPermissionCapture": "tabCapture — untuk merekam tab yang sedang kamu buka. Merekam layar atau jendela memakai dialog berbagi bawaan browser, yang sama sekali tidak butuh izin extension.",
   "privacyPermissionOffscreen": "offscreen — untuk menjalankan perekam di halaman tersembunyi, karena service worker Manifest V3 tidak bisa merekam sendiri.",
   "privacyPermissionDownloads": "downloads — untuk menulis berkas jadi ke folder unduhan kamu.",
   "privacyPermissionStorage": "storage — untuk mengingat pengaturan kamu dan menjaga rekaman tetap aman kalau browser me-restart extension.",

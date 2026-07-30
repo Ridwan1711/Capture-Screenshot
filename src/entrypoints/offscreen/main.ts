@@ -1,6 +1,11 @@
 import { browser } from 'wxt/browser';
 import { getDraft, newDraftId, putDraft } from '@/lib/drafts';
-import { onMessage, sendMessage, type OffscreenStartRequest } from '@/lib/messaging';
+import {
+  ERR_CANCELLED,
+  onMessage,
+  sendMessage,
+  type OffscreenStartRequest,
+} from '@/lib/messaging';
 import type { RecordingSource, Result, VideoDraft } from '@/lib/types';
 import { err, errorMessage, ok } from '@/lib/types';
 
@@ -128,35 +133,59 @@ function buildAudio(
 }
 
 /**
+ * Prompts for a screen, window or tab and returns the chosen stream.
+ *
+ * This runs here rather than in the service worker on purpose. The worker
+ * cannot broker it: `desktopCapture.chooseDesktopMedia` refuses a service
+ * worker caller without a `targetTab` ("A target tab is required when called
+ * from a service worker context"), and passing one binds the stream to that
+ * tab's origin, which is precisely the origin this document does not have.
+ *
+ * `getDisplayMedia` sidesteps the whole hand-off — and unlike the mandatory
+ * desktop-audio constraint, asking it for audio a source cannot provide simply
+ * yields a stream with no audio track instead of rejecting.
+ */
+async function promptForDisplayMedia(withAudio: boolean): Promise<MediaStream> {
+  try {
+    return await navigator.mediaDevices.getDisplayMedia({
+      video: { frameRate: { ideal: 30 } },
+      audio: withAudio,
+    });
+  } catch (cause) {
+    // Dismissing the picker lands here too; the caller treats that as a no-op
+    // rather than an error worth showing.
+    if (cause instanceof DOMException && cause.name === 'NotAllowedError') {
+      throw new Error(ERR_CANCELLED);
+    }
+    throw cause;
+  }
+}
+
+/**
  * Opens the capture stream, retrying without audio if the source cannot
  * provide any.
  *
- * Desktop audio is conditional in a way that is invisible to us beforehand:
- * Chrome never offers it for a captured *window*, and for a screen it only
- * exists when the user ticks "Also share system audio" in the picker. A
+ * Tab audio is conditional in a way that is invisible beforehand, and a
  * mandatory audio constraint against a source that has none makes
- * `getUserMedia` reject outright instead of returning a video-only stream, so
- * asking for audio unconditionally breaks screen recording for everyone who
- * leaves the picker's audio box unchecked.
+ * `getUserMedia` reject outright instead of returning a video-only stream.
  */
-async function openCaptureStream(
-  request: OffscreenStartRequest,
-): Promise<{ stream: MediaStream; audioUnavailable: boolean }> {
+async function openCaptureStream(request: OffscreenStartRequest): Promise<MediaStream> {
+  const { streamId } = request;
+  if (streamId === null) return promptForDisplayMedia(request.systemAudio);
+
   const open = (withAudio: boolean) =>
     navigator.mediaDevices.getUserMedia(
-      streamConstraints(request.source, request.streamId, withAudio),
+      streamConstraints(request.source, streamId, withAudio),
     );
 
   if (request.systemAudio) {
     try {
-      return { stream: await open(true), audioUnavailable: false };
+      return await open(true);
     } catch {
-      // The source has no audio to give. Video alone is far better than
-      // failing the whole recording.
+      // The source has no audio to give. Video alone beats failing outright.
     }
   }
-
-  return { stream: await open(false), audioUnavailable: request.systemAudio };
+  return open(false);
 }
 
 async function requestMicrophone(): Promise<MediaStream | null> {
@@ -210,7 +239,7 @@ async function start(request: OffscreenStartRequest): Promise<Result<null>> {
   let micStream: MediaStream | null = null;
 
   try {
-    ({ stream: captureStream } = await openCaptureStream(request));
+    captureStream = await openCaptureStream(request);
 
     if (request.mic) micStream = await requestMicrophone();
 

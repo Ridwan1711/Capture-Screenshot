@@ -155,7 +155,7 @@
   "privacySensitiveBody": "A screen recording captures whatever is on screen — passwords being typed, private messages, open documents. Check what is visible before you start, and use the blur tool on screenshots before sharing them.",
   "privacyPermissionsTitle": "Why each permission is needed",
   "privacyPermissionActiveTab": "activeTab and scripting — to read the page you are on, only at the moment you press a capture button. The extension asks for no standing access to any website.",
-  "privacyPermissionCapture": "tabCapture and desktopCapture — to record a tab, a window or a screen after you choose one.",
+  "privacyPermissionCapture": "tabCapture — to record the tab you are on. Recording a screen or a window uses the browser's own sharing prompt instead, which needs no extension permission at all.",
   "privacyPermissionOffscreen": "offscreen — to run the recorder in a hidden page, because a Manifest V3 service worker cannot record on its own.",
   "privacyPermissionDownloads": "downloads — to write finished files to your download folder.",
   "privacyPermissionStorage": "storage — to remember your settings and to keep a recording from being lost if the browser restarts the extension.",

@@ -3,7 +3,7 @@ import { isRestrictedUrl, runCapture } from '@/lib/capture';
 import { DRAFT_TTL_MS, pruneDrafts } from '@/lib/drafts';
 import { buildFilename } from '@/lib/format';
 import { EXTENSION, MIME, blobToBitmap, blobToDataUrl, bitmapToCanvas, encodeCanvas } from '@/lib/image';
-import { broadcast, onMessage, sendMessage } from '@/lib/messaging';
+import { ERR_CANCELLED, broadcast, onMessage, sendMessage } from '@/lib/messaging';
 import { clearRecordingState, getRecordingState, setRecordingState } from '@/lib/recording-state';
 import { getSettings, type Settings } from '@/lib/settings';
 import type { CaptureMode, ImageDraft, Result, StartRecordingOptions } from '@/lib/types';
@@ -230,24 +230,6 @@ async function performCapture(
 
 // ── Screen recording ────────────────────────────────────────────────────────
 
-/**
- * Opens Chrome's own screen/window/tab picker.
- * `targetTab` is deliberately omitted so the resulting stream belongs to the
- * extension and can be consumed by the offscreen document.
- */
-function chooseDesktopMedia(withAudio: boolean): Promise<string> {
-  const sources = (
-    withAudio ? ['screen', 'window', 'tab', 'audio'] : ['screen', 'window', 'tab']
-  ) as chrome.desktopCapture.DesktopCaptureSourceType[];
-
-  return new Promise((resolve) => {
-    browser.desktopCapture.chooseDesktopMedia(sources, (streamId) => {
-      // An empty id means the user dismissed the picker.
-      resolve(streamId ?? '');
-    });
-  });
-}
-
 async function countdown(seconds: number): Promise<void> {
   for (let remaining = seconds; remaining > 0; remaining -= 1) {
     await setBadge(String(remaining), '#4f46e5');
@@ -270,42 +252,41 @@ async function startRecording(options: StartRecordingOptions): Promise<Result<nu
   await publishState();
 
   try {
-    let streamId: string;
+    // A null stream id tells the offscreen document to prompt for a screen or
+    // window itself. Only tab capture can be brokered from here — see the note
+    // on `OffscreenStartRequest.streamId`.
+    let streamId: string | null = null;
 
     if (options.source === 'tab') {
       if (!tab?.id) throw new Error(ERR_NO_TAB);
       if (isRestrictedUrl(tab.url)) throw new Error(ERR_RESTRICTED);
       streamId = await browser.tabCapture.getMediaStreamId({ targetTabId: tab.id });
 
-      // Only tab recording gets a countdown. For a screen or window, Chrome's
-      // own picker is already the deliberate "get ready, then confirm" step,
-      // and every other screen-sharing flow starts the moment you confirm.
+      // Only tab recording gets a countdown. For a screen or window, the
+      // browser's own picker is already the deliberate "get ready, then
+      // confirm" step, and sharing starts the moment you confirm.
       const settings = await getSettings();
       await countdown(settings.countdownSeconds);
-      await ensureOffscreen();
-    } else {
-      // Warm the recorder *before* opening the picker. A desktop stream id is
-      // issued with a short lifetime, so nothing slow should sit between the
-      // user confirming their choice and the recorder consuming it.
-      await ensureOffscreen();
-
-      streamId = await chooseDesktopMedia(options.systemAudio);
-      if (!streamId) {
-        // Cancelled at the picker — not an error, just nothing to do.
-        await closeOffscreen();
-        await clearRecordingState();
-        await publishState();
-        return ok(null);
-      }
     }
 
+    await ensureOffscreen();
     const started = await sendMessage('offscreen:start', {
       ...options,
       streamId,
       sourceUrl: tab?.url ?? '',
       sourceTitle: tab?.title ?? '',
     });
-    if (!started.ok) throw new Error(started.error);
+
+    if (!started.ok) {
+      // Dismissing the picker is a decision, not a failure.
+      if (started.error === ERR_CANCELLED) {
+        await closeOffscreen();
+        await clearRecordingState();
+        await publishState();
+        return ok(null);
+      }
+      throw new Error(started.error);
+    }
 
     await setRecordingState({
       status: 'recording',

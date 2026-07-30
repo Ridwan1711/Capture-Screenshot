@@ -33,10 +33,22 @@ export interface CaptureSelection {
 }
 
 export interface OffscreenStartRequest extends StartRecordingOptions {
-  streamId: string;
+  /**
+   * A stream id from `tabCapture`, or `null` to mean "ask the user" — the
+   * offscreen document then prompts with `getDisplayMedia()` itself.
+   *
+   * Screen and window capture cannot be brokered from the service worker:
+   * `desktopCapture.chooseDesktopMedia` rejects a service worker caller unless
+   * it is given a `targetTab`, and supplying one scopes the resulting stream to
+   * that tab's origin, which locks the offscreen document out of using it.
+   */
+  streamId: string | null;
   sourceUrl: string;
   sourceTitle: string;
 }
+
+/** The user dismissed the screen picker. Not a failure — nothing to report. */
+export const ERR_CANCELLED = 'ERR_CANCELLED';
 
 /**
  * Request/response shape for every message in the extension.

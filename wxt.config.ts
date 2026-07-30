@@ -34,8 +34,10 @@ export default defineConfig({
       'downloads', // save captures to the user's disk (ADR-0004)
       'offscreen', // host MediaRecorder outside the service worker (ADR-0003)
       'tabCapture', // record the current tab
-      'desktopCapture', // record a screen or an application window
       'clipboardWrite', // copy screenshots as images (SOT §3.4)
+      // No `desktopCapture`: screen and window recording goes through the
+      // standard getDisplayMedia() picker from the offscreen document, which
+      // needs no extension permission at all.
     ],
 
     commands: {
