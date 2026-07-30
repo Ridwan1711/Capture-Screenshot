@@ -131,7 +131,7 @@
 
   "settingRecordingSource": "Default recording source",
   "settingCountdown": "Countdown before recording",
-  "settingCountdownHint": "Gives you a moment to switch to what you want to record.",
+  "settingCountdownHint": "Gives you a moment to get ready before a tab recording starts. Screen and window recordings begin as soon as you confirm the browser's own picker.",
   "seconds": "$1s",
   "countdownOff": "Off",
 

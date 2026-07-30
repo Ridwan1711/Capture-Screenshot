@@ -127,6 +127,38 @@ function buildAudio(
   return { tracks: destination.stream.getAudioTracks(), audioContext };
 }
 
+/**
+ * Opens the capture stream, retrying without audio if the source cannot
+ * provide any.
+ *
+ * Desktop audio is conditional in a way that is invisible to us beforehand:
+ * Chrome never offers it for a captured *window*, and for a screen it only
+ * exists when the user ticks "Also share system audio" in the picker. A
+ * mandatory audio constraint against a source that has none makes
+ * `getUserMedia` reject outright instead of returning a video-only stream, so
+ * asking for audio unconditionally breaks screen recording for everyone who
+ * leaves the picker's audio box unchecked.
+ */
+async function openCaptureStream(
+  request: OffscreenStartRequest,
+): Promise<{ stream: MediaStream; audioUnavailable: boolean }> {
+  const open = (withAudio: boolean) =>
+    navigator.mediaDevices.getUserMedia(
+      streamConstraints(request.source, request.streamId, withAudio),
+    );
+
+  if (request.systemAudio) {
+    try {
+      return { stream: await open(true), audioUnavailable: false };
+    } catch {
+      // The source has no audio to give. Video alone is far better than
+      // failing the whole recording.
+    }
+  }
+
+  return { stream: await open(false), audioUnavailable: request.systemAudio };
+}
+
 async function requestMicrophone(): Promise<MediaStream | null> {
   try {
     return await navigator.mediaDevices.getUserMedia({
@@ -178,9 +210,7 @@ async function start(request: OffscreenStartRequest): Promise<Result<null>> {
   let micStream: MediaStream | null = null;
 
   try {
-    captureStream = await navigator.mediaDevices.getUserMedia(
-      streamConstraints(request.source, request.streamId, request.systemAudio),
-    );
+    ({ stream: captureStream } = await openCaptureStream(request));
 
     if (request.mic) micStream = await requestMicrophone();
 

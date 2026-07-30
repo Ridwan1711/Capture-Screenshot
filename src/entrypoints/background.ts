@@ -276,20 +276,29 @@ async function startRecording(options: StartRecordingOptions): Promise<Result<nu
       if (!tab?.id) throw new Error(ERR_NO_TAB);
       if (isRestrictedUrl(tab.url)) throw new Error(ERR_RESTRICTED);
       streamId = await browser.tabCapture.getMediaStreamId({ targetTabId: tab.id });
+
+      // Only tab recording gets a countdown. For a screen or window, Chrome's
+      // own picker is already the deliberate "get ready, then confirm" step,
+      // and every other screen-sharing flow starts the moment you confirm.
+      const settings = await getSettings();
+      await countdown(settings.countdownSeconds);
+      await ensureOffscreen();
     } else {
+      // Warm the recorder *before* opening the picker. A desktop stream id is
+      // issued with a short lifetime, so nothing slow should sit between the
+      // user confirming their choice and the recorder consuming it.
+      await ensureOffscreen();
+
       streamId = await chooseDesktopMedia(options.systemAudio);
       if (!streamId) {
         // Cancelled at the picker — not an error, just nothing to do.
+        await closeOffscreen();
         await clearRecordingState();
         await publishState();
         return ok(null);
       }
     }
 
-    const settings = await getSettings();
-    await countdown(settings.countdownSeconds);
-
-    await ensureOffscreen();
     const started = await sendMessage('offscreen:start', {
       ...options,
       streamId,

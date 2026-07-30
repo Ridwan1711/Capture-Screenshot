@@ -131,7 +131,7 @@
 
   "settingRecordingSource": "Sumber rekaman bawaan",
   "settingCountdown": "Hitung mundur sebelum merekam",
-  "settingCountdownHint": "Memberi waktu untuk berpindah ke hal yang mau direkam.",
+  "settingCountdownHint": "Memberi waktu bersiap sebelum rekaman tab dimulai. Rekaman layar dan jendela langsung mulai begitu kamu mengonfirmasi dialog pemilih bawaan browser.",
   "seconds": "$1 dtk",
   "countdownOff": "Mati",
 

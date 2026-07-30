@@ -287,8 +287,23 @@ function selectElement(): Promise<Rect | null> {
     document.documentElement.style.cursor = 'crosshair';
 
     // The page must not react to the pick, so every button event in the
-    // sequence is swallowed, not just `click`.
+    // sequence is swallowed, not just the one that completes it.
     const SWALLOWED = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click'] as const;
+
+    /**
+     * Cancelling `pointerdown` tells the browser to skip the compatibility
+     * mouse events entirely, so the page never sees mousedown/mouseup/click.
+     * The catch is that it applies to us too — `click` never fires here, which
+     * is why the pick completes on `pointerup`.
+     *
+     * Browsers that fire a trailing `click` anyway (the Firefox port will) would
+     * otherwise deliver it to the page after our listeners are gone, so one
+     * short-lived swallower outlives the overlay to absorb it.
+     */
+    const swallowTrailingClick = (event: Event) => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    };
 
     const finish = (result: Rect | null) => {
       window.removeEventListener('pointermove', onPointerMove, true);
@@ -296,6 +311,10 @@ function selectElement(): Promise<Rect | null> {
       window.removeEventListener('keydown', onKeyDown, true);
       document.documentElement.style.cursor = previousCursor;
       overlay.destroy();
+
+      window.addEventListener('click', swallowTrailingClick, { capture: true, once: true });
+      setTimeout(() => window.removeEventListener('click', swallowTrailingClick, true), 300);
+
       resolve(result);
     };
 
@@ -319,8 +338,9 @@ function selectElement(): Promise<Rect | null> {
     const onButtonEvent = (event: Event) => {
       event.preventDefault();
       event.stopImmediatePropagation();
-      // Only the final `click` completes the pick; the rest are just blocked.
-      if (event.type !== 'click') return;
+      // `pointerup` completes the pick — see the note on `swallowTrailingClick`
+      // for why this cannot be `click`. Every other event is only blocked.
+      if (event.type !== 'pointerup') return;
 
       const mouse = event as MouseEvent;
       const target = hovered ?? document.elementFromPoint(mouse.clientX, mouse.clientY);
